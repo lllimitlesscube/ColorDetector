@@ -2,11 +2,12 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Color Detection System — ระบบตรวจจับและจำแนกสีแบบเรียลไทม์</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c16" />
+  <title>Color Detection System — ระบบตรวจจับและจำแนกสีอัจฉริยะ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -14,15 +15,13 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <span class="dot red"></span>
-          <span class="dot green"></span>
-          <span class="dot blue"></span>
-          <span class="dot yellow"></span>
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="spectrum-ring"></span>
+          <span class="spectrum-core"></span>
         </div>
-        <div>
-          <h1>Color Detection System</h1>
-          <p class="subtitle">ระบบตรวจจับและจำแนกสีของวัตถุผ่านกล้องเว็บแคมแบบเรียลไทม์</p>
+        <div class="brand-text">
+          <h1>Color Detection Studio</h1>
+          <p class="subtitle">ระบบตรวจจับและวิเคราะห์สีวัตถุแบบเรียลไทม์ 12 เฉดสี</p>
         </div>
       </div>
 
@@ -31,152 +30,276 @@
           <span class="status-dot"></span>
           <span id="statusText">พร้อมใช้งาน</span>
         </div>
-        <kbd class="kbd-hint" title="กดปุ่ม Q เพื่อปิดโปรแกรม">Press <kbd>Q</kbd> to Quit</kbd>
+        <div class="kbd-hint" title="กดปุ่ม Q เพื่อปิดโปรแกรม">
+          <span>Quit:</span> <kbd>Q</kbd>
+        </div>
       </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Main Workspace -->
     <main class="workspace">
-      <!-- Viewport Card -->
+      <!-- Left: Vision Viewport -->
       <section class="viewport-card">
         <div class="viewport-header">
-          <div class="viewport-title">
+          <div class="viewport-meta">
             <span class="live-badge" id="liveBadge">OFFLINE</span>
+            <span class="meta-divider">•</span>
             <span id="resolutionLabel">—</span>
+            <span class="meta-divider">•</span>
+            <span class="fps-chip" id="fpsBadge">0 FPS</span>
           </div>
+
           <div class="viewport-controls">
             <button id="btnStartCam" class="btn btn-primary" type="button">
-              เปิดกล้องเว็บแคม
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 7l-7 5 7 5V7z" />
+                <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+              </svg>
+              <span>เปิดกล้อง</span>
             </button>
-            <button id="btnDemoMode" class="btn btn-secondary" type="button" title="ทดสอบการตรวจจับสีโดยไม่ต้องใช้กล้องจริง">
-              โหมดจำลอง (Demo)
+
+            <button id="btnDemoMode" class="btn btn-secondary" type="button" title="ทดสอบการตรวจจับ 10 สีโดยไม่ต้องใช้กล้องจริง">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              <span>โหมดจำลอง</span>
             </button>
+
+            <button id="btnUploadImg" class="btn btn-secondary" type="button" title="อัปโหลดภาพเพื่อตรวจจับสี">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>อัปโหลดรูป</span>
+            </button>
+            <input type="file" id="inputImageUpload" accept="image/*" hidden />
+
             <button id="btnQuit" class="btn btn-danger" type="button" disabled title="กดปุ่ม Q เพื่อปิดการทำงาน">
-              ปิดโปรแกรม (Q)
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
+                <line x1="12" y1="2" x2="12" y2="12" />
+              </svg>
+              <span>ปิด (Q)</span>
             </button>
           </div>
         </div>
 
         <div class="stage-wrapper" id="stageWrapper">
-          <!-- Hidden source video -->
           <video id="webcamVideo" autoplay playsinline muted></video>
-          <!-- Main display canvas (video/demo + bounding boxes) -->
           <canvas id="outputCanvas" width="960" height="540"></canvas>
+
+          <!-- Floating HUD Actions over Stage -->
+          <div class="stage-hud" id="stageHud">
+            <button id="btnFlipCam" class="hud-btn" type="button" title="สลับกล้องหน้า / หลัง" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+              <span>สลับกล้อง</span>
+            </button>
+
+            <button id="btnCrosshair" class="hud-btn is-active" type="button" title="แสดง/ซ่อนจุดวัดสี">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <line x1="12" y1="2" x2="12" y2="6" />
+                <line x1="12" y1="18" x2="12" y2="22" />
+                <line x1="2" y1="12" x2="6" y2="12" />
+                <line x1="18" y1="12" x2="22" y2="12" />
+              </svg>
+              <span>จุดวัดสี</span>
+            </button>
+
+            <button id="btnSnapshot" class="hud-btn" type="button" title="บันทึกภาพพร้อมกรอบตรวจจับ" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>ถ่ายภาพ</span>
+            </button>
+          </div>
 
           <!-- Idle / Closed Overlay -->
           <div class="stage-overlay" id="stageOverlay">
             <div class="overlay-content" id="overlayContent">
-              <div class="overlay-icon">📷</div>
+              <div class="overlay-badge" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+              </div>
               <h2 id="overlayTitle">ระบบตรวจจับสีพร้อมทำงาน</h2>
               <p id="overlayDesc">
-                กดปุ่ม <strong>เปิดกล้องเว็บแคม</strong> เพื่อเริ่มตรวจจับสีพื้นฐาน 4 สี (แดง, เขียว, น้ำเงิน, เหลือง)
-                หรือเลือก <strong>โหมดจำลอง</strong> เพื่อทดสอบระบบทันที
+                รองรับการจำแนกสีสูงสุด <strong>12 เฉดสี</strong> พร้อมตีกรอบวัตถุอัตโนมัติและจุดวัดค่า HEX/RGB/HSV แบบเรียลไทม์
               </p>
               <div class="overlay-buttons">
                 <button id="btnOverlayStart" class="btn btn-primary" type="button">เปิดกล้องเว็บแคม</button>
-                <button id="btnOverlayDemo" class="btn btn-secondary" type="button">เริ่มโหมดจำลอง (Demo)</button>
+                <button id="btnOverlayDemo" class="btn btn-secondary" type="button">เริ่มโหมดจำลอง</button>
+                <button id="btnOverlayUpload" class="btn btn-secondary" type="button">เลือกรูปภาพ</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Quick Settings Bar -->
-        <div class="toolbar">
-          <label class="toggle-control">
-            <input type="checkbox" id="chkMirror" checked />
-            <span>กลับด้านภาพ (Mirror)</span>
-          </label>
-
-          <label class="toggle-control">
-            <input type="checkbox" id="chkMultiObject" checked />
-            <span>ตรวจจับหลายวัตถุพร้อมกัน</span>
-          </label>
-
-          <label class="range-control">
-            <span>ขนาดวัตถุขั้นต่ำ: <strong id="minAreaVal">0.8%</strong></span>
-            <input type="range" id="rangeMinArea" min="0.3" max="8" step="0.1" value="0.8" />
-          </label>
-
-          <label class="range-control">
-            <span>ความเข้มสีขั้นต่ำ: <strong id="satVal">85</strong></span>
-            <input type="range" id="rangeSat" min="40" max="160" step="5" value="85" />
-          </label>
+        <div class="stage-footer">
+          <div class="tap-hint">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>แตะหรือคลิกบนภาพเพื่อย้ายจุดวัดค่าสี HEX / RGB / HSV</span>
+          </div>
         </div>
       </section>
 
-      <!-- Right Sidebar: Live Detection & Legend -->
-      <aside class="sidebar">
-        <!-- Primary Detected Color Card -->
-        <section class="panel primary-result">
-          <div class="panel-header">
-            <h2>สีที่ตรวจพบล่าสุด</h2>
-            <span class="fps-badge" id="fpsBadge">0 FPS</span>
-          </div>
-          <div class="detected-hero" id="detectedHero" data-color="none">
-            <div class="color-swatch-lg" id="heroSwatch"></div>
-            <div class="detected-meta">
-              <div class="detected-code" id="heroCode">WAITING</div>
-              <div class="detected-thai" id="heroThai">รอการตรวจจับวัตถุ...</div>
+      <!-- Mobile Tab Bar (visible <= 900px) -->
+      <nav class="mobile-tabs" aria-label="แผงควบคุมมือถือ" role="tablist">
+        <button class="mobile-tab is-active" type="button" role="tab" aria-selected="true" data-tab="detect">
+          ตรวจจับ
+        </button>
+        <button class="mobile-tab" type="button" role="tab" aria-selected="false" data-tab="colors">
+          สีทั้งหมด (12)
+        </button>
+        <button class="mobile-tab" type="button" role="tab" aria-selected="false" data-tab="settings">
+          ตั้งค่า &amp; คู่มือ
+        </button>
+      </nav>
+
+      <!-- Right Sidebar / Mobile Tabbed Drawer -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Tab 1: Live Detection + Spot Inspector + History -->
+        <div class="tab-group is-active" data-tab-panel="detect">
+          <section class="panel primary-result">
+            <div class="panel-header">
+              <h2>สีที่ตรวจพบหลัก</h2>
+              <span class="object-count-badge" id="totalObjectsBadge">0 วัตถุ</span>
             </div>
-          </div>
-        </section>
+            <div class="detected-hero" id="detectedHero" data-color="none">
+              <div class="color-swatch-lg" id="heroSwatch"></div>
+              <div class="detected-meta">
+                <div class="detected-code" id="heroCode">WAITING</div>
+                <div class="detected-thai" id="heroThai">รอการตรวจจับวัตถุ...</div>
+                <div class="detected-sub" id="heroSub">เปิดกล้อง โหมดจำลอง หรืออัปโหลดรูปภาพ</div>
+              </div>
+            </div>
+          </section>
 
-        <!-- 4 Basic Colors Status -->
-        <section class="panel">
-          <div class="panel-header">
-            <h2>ขอบเขตสีที่จำแนก (4 สีพื้นฐาน)</h2>
-          </div>
-          <ul class="color-list" id="colorList">
-            <li class="color-item" data-color="RED">
-              <span class="swatch red"></span>
-              <div class="color-info">
-                <strong>RED</strong>
-                <small>สีแดง (เช่น ปากกาสีแดง)</small>
+          <section class="panel spot-panel">
+            <div class="panel-header">
+              <h2>Spot Color Inspector</h2>
+              <button id="btnCopyHex" class="btn-chip" type="button" title="คัดลอกรหัส HEX">
+                <span id="spotHex">#------</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+              </button>
+            </div>
+            <div class="spot-card">
+              <div class="spot-swatch" id="spotSwatch"></div>
+              <div class="spot-info">
+                <div class="spot-name" id="spotName">แตะบนภาพเพื่อวัดสี</div>
+                <div class="spot-metrics">
+                  <span class="mono-tag" id="spotRgb">RGB(—, —, —)</span>
+                  <span class="mono-tag" id="spotHsv">HSV(—°, —%, —%)</span>
+                </div>
               </div>
-              <span class="count-pill" id="count-RED">0</span>
-            </li>
-            <li class="color-item" data-color="GREEN">
-              <span class="swatch green"></span>
-              <div class="color-info">
-                <strong>GREEN</strong>
-                <small>สีเขียว (เช่น กล่องสีเขียว)</small>
-              </div>
-              <span class="count-pill" id="count-GREEN">0</span>
-            </li>
-            <li class="color-item" data-color="BLUE">
-              <span class="swatch blue"></span>
-              <div class="color-info">
-                <strong>BLUE</strong>
-                <small>สีน้ำเงิน (เช่น สมุดสีน้ำเงิน)</small>
-              </div>
-              <span class="count-pill" id="count-BLUE">0</span>
-            </li>
-            <li class="color-item" data-color="YELLOW">
-              <span class="swatch yellow"></span>
-              <div class="color-info">
-                <strong>YELLOW</strong>
-                <small>สีเหลือง (เช่น โน้ตสีเหลือง)</small>
-              </div>
-              <span class="count-pill" id="count-YELLOW">0</span>
-            </li>
-          </ul>
-        </section>
+            </div>
+          </section>
 
-        <!-- Instructions / Shortcuts -->
-        <section class="panel info-panel">
-          <div class="panel-header">
-            <h2>วิธีใช้งาน</h2>
-          </div>
-          <ol class="guide-list">
-            <li>กด <strong>เปิดกล้องเว็บแคม</strong> และอนุญาตการเข้าถึงกล้อง</li>
-            <li>นำวัตถุสี <strong>แดง เขียว น้ำเงิน</strong> หรือ <strong>เหลือง</strong> มาไว้หน้ากล้อง</li>
-            <li>ระบบจะวาด <strong>กรอบสี่เหลี่ยม</strong> รอบวัตถุและแสดงชื่อสีแบบเรียลไทม์</li>
-            <li>กดปุ่ม <kbd>Q</kbd> บนคีย์บอร์ด หรือปุ่ม <strong>ปิดโปรแกรม</strong> เพื่อหยุดการทำงาน</li>
-          </ol>
-        </section>
+          <section class="panel history-panel">
+            <div class="panel-header">
+              <h2>ประวัติสีล่าสุด</h2>
+              <button id="btnClearHistory" class="btn-text" type="button">ล้างประวัติ</button>
+            </div>
+            <div class="history-strip" id="historyStrip">
+              <span class="history-empty">ยังไม่มีประวัติการตรวจจับ</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- Tab 2: 12-Color Filter Matrix -->
+        <div class="tab-group" data-tab-panel="colors">
+          <section class="panel colors-panel">
+            <div class="panel-header">
+              <h2>เฉดสีที่รองรับ (12 สี)</h2>
+              <span class="panel-note">แตะเพื่อเปิด/ปิด</span>
+            </div>
+
+            <div class="preset-bar" role="group" aria-label="ชุดสีตรวจจับ">
+              <button class="preset-btn is-active" type="button" data-preset="chromatic">10 สีหลัก</button>
+              <button class="preset-btn" type="button" data-preset="basic4">4 สีพื้นฐาน</button>
+              <button class="preset-btn" type="button" data-preset="all12">ครบ 12 สี</button>
+            </div>
+
+            <div class="color-grid" id="colorGrid"></div>
+          </section>
+        </div>
+
+        <!-- Tab 3: Detection Controls & Guide -->
+        <div class="tab-group" data-tab-panel="settings">
+          <section class="panel settings-panel">
+            <div class="panel-header">
+              <h2>ปรับแต่งการตรวจจับ</h2>
+            </div>
+
+            <div class="settings-toggles">
+              <label class="toggle-control">
+                <input type="checkbox" id="chkMirror" checked />
+                <span>กลับด้านภาพ (Mirror)</span>
+              </label>
+
+              <label class="toggle-control">
+                <input type="checkbox" id="chkMultiObject" checked />
+                <span>ตรวจจับหลายวัตถุพร้อมกัน</span>
+              </label>
+
+              <label class="toggle-control">
+                <input type="checkbox" id="chkDenoise" checked />
+                <span>ลดจุดรบกวนภาพ (3×3 Filter)</span>
+              </label>
+            </div>
+
+            <div class="settings-sliders">
+              <label class="range-control">
+                <div class="range-label">
+                  <span>ขนาดวัตถุขั้นต่ำ</span>
+                  <strong id="minAreaVal">0.8%</strong>
+                </div>
+                <input type="range" id="rangeMinArea" min="0.3" max="8" step="0.1" value="0.8" />
+              </label>
+
+              <label class="range-control">
+                <div class="range-label">
+                  <span>ความเข้มสีขั้นต่ำ (Saturation)</span>
+                  <strong id="satVal">75</strong>
+                </div>
+                <input type="range" id="rangeSat" min="35" max="160" step="5" value="75" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel info-panel">
+            <div class="panel-header">
+              <h2>วิธีใช้งาน</h2>
+            </div>
+            <ol class="guide-list">
+              <li>เลือก <strong>เปิดกล้อง</strong>, <strong>โหมดจำลอง</strong> หรือ <strong>อัปโหลดรูป</strong></li>
+              <li>เลือกชุดสีที่ต้องการตรวจจับได้ถึง <strong>12 สี</strong> หรือแตะเปิด/ปิดทีละสี</li>
+              <li>แตะหรือคลิกจุดใดก็ได้บนภาพเพื่อดูค่า <strong>HEX / RGB / HSV</strong></li>
+              <li>กดปุ่ม <kbd>Q</kbd> หรือปุ่ม <strong>ปิด (Q)</strong> เพื่อหยุดกล้องและปิดโปรแกรม</li>
+            </ol>
+          </section>
+        </div>
       </aside>
     </main>
   </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
