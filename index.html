@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Color Detection System — ระบบตรวจจับและจำแนกสีแบบเรียลไทม์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot green"></span>
+          <span class="dot blue"></span>
+          <span class="dot yellow"></span>
+        </div>
+        <div>
+          <h1>Color Detection System</h1>
+          <p class="subtitle">ระบบตรวจจับและจำแนกสีของวัตถุผ่านกล้องเว็บแคมแบบเรียลไทม์</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="statusPill" data-state="idle">
+          <span class="status-dot"></span>
+          <span id="statusText">พร้อมใช้งาน</span>
+        </div>
+        <kbd class="kbd-hint" title="กดปุ่ม Q เพื่อปิดโปรแกรม">Press <kbd>Q</kbd> to Quit</kbd>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="workspace">
+      <!-- Viewport Card -->
+      <section class="viewport-card">
+        <div class="viewport-header">
+          <div class="viewport-title">
+            <span class="live-badge" id="liveBadge">OFFLINE</span>
+            <span id="resolutionLabel">—</span>
+          </div>
+          <div class="viewport-controls">
+            <button id="btnStartCam" class="btn btn-primary" type="button">
+              เปิดกล้องเว็บแคม
+            </button>
+            <button id="btnDemoMode" class="btn btn-secondary" type="button" title="ทดสอบการตรวจจับสีโดยไม่ต้องใช้กล้องจริง">
+              โหมดจำลอง (Demo)
+            </button>
+            <button id="btnQuit" class="btn btn-danger" type="button" disabled title="กดปุ่ม Q เพื่อปิดการทำงาน">
+              ปิดโปรแกรม (Q)
+            </button>
+          </div>
+        </div>
+
+        <div class="stage-wrapper" id="stageWrapper">
+          <!-- Hidden source video -->
+          <video id="webcamVideo" autoplay playsinline muted></video>
+          <!-- Main display canvas (video/demo + bounding boxes) -->
+          <canvas id="outputCanvas" width="960" height="540"></canvas>
+
+          <!-- Idle / Closed Overlay -->
+          <div class="stage-overlay" id="stageOverlay">
+            <div class="overlay-content" id="overlayContent">
+              <div class="overlay-icon">📷</div>
+              <h2 id="overlayTitle">ระบบตรวจจับสีพร้อมทำงาน</h2>
+              <p id="overlayDesc">
+                กดปุ่ม <strong>เปิดกล้องเว็บแคม</strong> เพื่อเริ่มตรวจจับสีพื้นฐาน 4 สี (แดง, เขียว, น้ำเงิน, เหลือง)
+                หรือเลือก <strong>โหมดจำลอง</strong> เพื่อทดสอบระบบทันที
+              </p>
+              <div class="overlay-buttons">
+                <button id="btnOverlayStart" class="btn btn-primary" type="button">เปิดกล้องเว็บแคม</button>
+                <button id="btnOverlayDemo" class="btn btn-secondary" type="button">เริ่มโหมดจำลอง (Demo)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Settings Bar -->
+        <div class="toolbar">
+          <label class="toggle-control">
+            <input type="checkbox" id="chkMirror" checked />
+            <span>กลับด้านภาพ (Mirror)</span>
+          </label>
+
+          <label class="toggle-control">
+            <input type="checkbox" id="chkMultiObject" checked />
+            <span>ตรวจจับหลายวัตถุพร้อมกัน</span>
+          </label>
+
+          <label class="range-control">
+            <span>ขนาดวัตถุขั้นต่ำ: <strong id="minAreaVal">0.8%</strong></span>
+            <input type="range" id="rangeMinArea" min="0.3" max="8" step="0.1" value="0.8" />
+          </label>
+
+          <label class="range-control">
+            <span>ความเข้มสีขั้นต่ำ: <strong id="satVal">85</strong></span>
+            <input type="range" id="rangeSat" min="40" max="160" step="5" value="85" />
+          </label>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Live Detection & Legend -->
+      <aside class="sidebar">
+        <!-- Primary Detected Color Card -->
+        <section class="panel primary-result">
+          <div class="panel-header">
+            <h2>สีที่ตรวจพบล่าสุด</h2>
+            <span class="fps-badge" id="fpsBadge">0 FPS</span>
+          </div>
+          <div class="detected-hero" id="detectedHero" data-color="none">
+            <div class="color-swatch-lg" id="heroSwatch"></div>
+            <div class="detected-meta">
+              <div class="detected-code" id="heroCode">WAITING</div>
+              <div class="detected-thai" id="heroThai">รอการตรวจจับวัตถุ...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Basic Colors Status -->
+        <section class="panel">
+          <div class="panel-header">
+            <h2>ขอบเขตสีที่จำแนก (4 สีพื้นฐาน)</h2>
+          </div>
+          <ul class="color-list" id="colorList">
+            <li class="color-item" data-color="RED">
+              <span class="swatch red"></span>
+              <div class="color-info">
+                <strong>RED</strong>
+                <small>สีแดง (เช่น ปากกาสีแดง)</small>
+              </div>
+              <span class="count-pill" id="count-RED">0</span>
+            </li>
+            <li class="color-item" data-color="GREEN">
+              <span class="swatch green"></span>
+              <div class="color-info">
+                <strong>GREEN</strong>
+                <small>สีเขียว (เช่น กล่องสีเขียว)</small>
+              </div>
+              <span class="count-pill" id="count-GREEN">0</span>
+            </li>
+            <li class="color-item" data-color="BLUE">
+              <span class="swatch blue"></span>
+              <div class="color-info">
+                <strong>BLUE</strong>
+                <small>สีน้ำเงิน (เช่น สมุดสีน้ำเงิน)</small>
+              </div>
+              <span class="count-pill" id="count-BLUE">0</span>
+            </li>
+            <li class="color-item" data-color="YELLOW">
+              <span class="swatch yellow"></span>
+              <div class="color-info">
+                <strong>YELLOW</strong>
+                <small>สีเหลือง (เช่น โน้ตสีเหลือง)</small>
+              </div>
+              <span class="count-pill" id="count-YELLOW">0</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Instructions / Shortcuts -->
+        <section class="panel info-panel">
+          <div class="panel-header">
+            <h2>วิธีใช้งาน</h2>
+          </div>
+          <ol class="guide-list">
+            <li>กด <strong>เปิดกล้องเว็บแคม</strong> และอนุญาตการเข้าถึงกล้อง</li>
+            <li>นำวัตถุสี <strong>แดง เขียว น้ำเงิน</strong> หรือ <strong>เหลือง</strong> มาไว้หน้ากล้อง</li>
+            <li>ระบบจะวาด <strong>กรอบสี่เหลี่ยม</strong> รอบวัตถุและแสดงชื่อสีแบบเรียลไทม์</li>
+            <li>กดปุ่ม <kbd>Q</kbd> บนคีย์บอร์ด หรือปุ่ม <strong>ปิดโปรแกรม</strong> เพื่อหยุดการทำงาน</li>
+          </ol>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
